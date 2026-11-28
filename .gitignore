@@ -23,3 +23,6 @@ data/
 *.npy
 *.pt
 tmp.py
+.tmp/
+models/
+results/

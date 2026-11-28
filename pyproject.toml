@@ -12,6 +12,7 @@ dependencies = [
     "dvc>=3.67.1",
     "ipykernel>=7.4.0",
     "kagglehub>=1.0.3",
+    "lightgbm>=4.7.0",
     "matplotlib>=3.11.2",
     "numpy>=2.5.4",
     "pandas>=3.1.0",

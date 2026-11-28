@@ -8,6 +8,8 @@ data/
   indexed/            integer ids, lookup tables, item stats from train_retrieval, CLIP vectors.
                       the single copy every model reads (index_data.py, then splits.py, image_text_emb.py)
   splits/             train_retrieval / train_rank / test transaction parquets (splits.py)
+  candidates/         retrieval candidates per user for the ranker (models/retrieval.py)
+models/               trained weights + two tower item embeddings
 '''
 
 from pathlib import Path
@@ -24,3 +26,6 @@ IMG_DIR = CLEANED_DIR / 'images'
 
 INDEXED_DIR = DATA_DIR / 'indexed'
 SPLITS_DIR = DATA_DIR / 'splits'
+CANDIDATES_DIR = DATA_DIR / 'candidates'
+
+MODEL_DIR = ROOT / 'models'

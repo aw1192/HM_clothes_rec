@@ -338,6 +338,7 @@ class TwoTowerRetrieval(nn.Module):
         '''
         embeds the whole catalog, returns FloatTensor (N_items, 256), row position = item id
         '''
+        self.eval() # dropout off, or every call would give different embeddings
         n_items = self.item_cat.size(0)
         embs = []
         for start in range(0, n_items, chunk_size):
@@ -359,19 +360,26 @@ class TwoTowerRetrieval(nn.Module):
             yield u, scores, ids
 
     @torch.no_grad()
-    def predict(self, user_ids, cutoff_day, k=300, chunk_size=1024):
+    def predict(self, user_ids, cutoff_day, k=300, chunk_size=1024, item_emb=None):
         '''
         top k retrieval candidates per user, for the ranker.
         user_ids: LongTensor (n_users,), row positions in customers_indexed.parquet
         cutoff_day: int, days since 1970-01-01. history is cut here (only purchases strictly before it count),
                     so use the first day of the week being predicted
+        item_emb: optional precomputed (N_items, 256) item embeddings, numpy or tensor, e.g.
+                  np.load('models/two_tower_item_emb.npy') from save_item_embs.py. None = compute them here.
+                  must come from the same weights as this model
         returns: (item_ids, scores) numpy arrays on the cpu, both (n_users, k), row i = user_ids[i], best first.
                  item_ids int32 (row positions in articles_indexed.parquet), scores float32 cosine similarity
         '''
         self.eval() # dropout off
         device = self.item_cat.device
         user_ids = torch.as_tensor(user_ids, dtype=torch.long, device=device)
-        item_emb = self.all_item_embs() # (N_items, 256), computed once for every chunk
+        if item_emb is None:
+            item_emb = self.all_item_embs() # (N_items, 256), computed once for every chunk
+        else:
+            item_emb = torch.as_tensor(item_emb, dtype=torch.float32, device=device)
+            assert item_emb.shape[0] == self.item_cat.size(0), f'item_emb has {item_emb.shape[0]} rows, expected {self.item_cat.size(0)}'
 
         # move each chunk to the cpu as it is done, (1.4M users, 300) would not fit next to the model on the gpu
         ids_out, scores_out = [], []
