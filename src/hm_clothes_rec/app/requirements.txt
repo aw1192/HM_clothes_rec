@@ -1,0 +1,12 @@
+# Streamlit Community Cloud installs this (it sits next to the entrypoint, so it wins over the repo root's uv.lock).
+# Only what the app imports, with CPU torch: the default torch wheel pulls in GBs of CUDA libraries.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1+cpu
+streamlit==1.67.0
+lightgbm==4.7.0
+duckdb==2.0.0
+pandas==3.1.0
+numpy==2.5.4
+pyarrow==26.0.1
+tqdm
+huggingface_hub
