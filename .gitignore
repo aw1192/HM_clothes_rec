@@ -17,12 +17,12 @@ TODO.md
 notebooks/
 
 # Data
-data/
+/data/
 *.parquet
 *.csv
 *.npy
 *.pt
 tmp.py
 .tmp/
-models/
-results/
+/models/
+/results/
